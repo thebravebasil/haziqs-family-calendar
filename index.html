@@ -38,7 +38,14 @@
     min-height:100vh;
     -webkit-font-smoothing: antialiased;
   }
-  #app{ min-height:100vh; display:flex; flex-direction:column; }
+  /* Wallpaper: put an image named kaaba.jpg next to index.html. If it's missing, only the dark tint shows over the normal background. */
+  body::before{
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      linear-gradient(rgba(20,23,43,0.74), rgba(20,23,43,0.84)),
+      url('kaaba.jpg') center / cover no-repeat;
+  }
+  #app{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
 
   button{ font-family: var(--sans); cursor:pointer; }
   input, select{ font-family: var(--sans); }
@@ -126,20 +133,21 @@
   .day-agenda-notes{ font-size:13.5px; color:var(--ink-dim); margin-top:3px; white-space:pre-wrap; }
   .day-empty{ color:var(--ink-faint); font-size:15px; padding:40px 4px; }
 
-  /* ---------- TV mode + agenda panel ---------- */
+  /* ---------- Display mode (class is still "tv-mode"): sized for a ~10" Fire tablet, ~1280x800 CSS px ---------- */
   #app.tv-mode .topbar-actions .hide-tv{ display:none; }
-  #app.tv-mode .month-title{ font-size: 52px; }
-  #app.tv-mode .brand-title{ font-size: 30px; }
-  #app.tv-mode .weekday{ font-size:17px; padding-left:14px; }
-  #app.tv-mode .day-cell{ min-height: 160px; padding:14px; }
-  #app.tv-mode .day-num{ font-size:26px; }
-  #app.tv-mode .day-num.today{ width:40px; height:40px; font-size:20px; }
-  #app.tv-mode .event-chip{ font-size:15px; padding:5px 8px; }
-  #app.tv-mode .event-chip .dots .dot{ width:9px; height:9px; }
-  #app.tv-mode .cal-wrap{ padding: 16px 40px 40px; }
-  #app.tv-mode .month-nav{ padding: 30px 40px 12px; }
-  #app.tv-mode .topbar{ padding: 22px 40px; }
+  #app.tv-mode .month-title{ font-size: 38px; }
+  #app.tv-mode .brand-title{ font-size: 24px; }
+  #app.tv-mode .weekday{ font-size:15px; padding-left:12px; }
+  #app.tv-mode .day-cell{ min-height: 104px; padding:10px; }
+  #app.tv-mode .day-num{ font-size:22px; }
+  #app.tv-mode .day-num.today{ width:34px; height:34px; font-size:18px; }
+  #app.tv-mode .event-chip{ font-size:13.5px; padding:4px 7px; }
+  #app.tv-mode .event-chip .dots .dot{ width:8px; height:8px; }
+  #app.tv-mode .cal-wrap{ padding: 10px 24px 24px; }
+  #app.tv-mode .month-nav{ padding: 16px 24px 6px; }
+  #app.tv-mode .topbar{ padding: 14px 24px; }
   .content-row{ display:grid; grid-template-columns: minmax(0,1fr); flex:1; min-height:0; overflow:hidden; }
+  #app.tv-mode .content-row{ grid-template-columns: minmax(0,1fr) 300px; }
   .agenda-panel{ min-width:0; border-left:1px solid var(--border); padding:28px 32px; overflow-y:auto; }
   .agenda-heading{ font-family:var(--serif); font-size:20px; font-weight:600; margin:22px 0 14px; }
   .agenda-heading:first-child{ margin-top:0; }
@@ -147,11 +155,29 @@
   .agenda-row .dots{ display:flex; gap:3px; margin-top:6px; flex-shrink:0; }
   .agenda-row-title{ display:block; font-weight:600; font-size:15px; color: var(--ink); }
   .agenda-row-time{ display:block; color:var(--ink-dim); font-size:13px; }
-  #app.tv-mode .agenda-panel{ padding:36px 40px; }
-  #app.tv-mode .agenda-heading{ font-size:26px; }
-  #app.tv-mode .agenda-row-title{ font-size:19px; }
-  #app.tv-mode .agenda-row-time{ font-size:15px; }
-  #app.tv-mode .agenda-row .dot{ width:11px; height:11px; }
+  #app.tv-mode .agenda-panel{ padding:22px 22px; }
+  #app.tv-mode .agenda-heading{ font-size:22px; }
+  #app.tv-mode .agenda-row-title{ font-size:16.5px; }
+  #app.tv-mode .agenda-row-time{ font-size:14px; }
+  #app.tv-mode .agenda-row .dot{ width:10px; height:10px; }
+
+  /* Tablet held upright: put Today/Tomorrow underneath the calendar instead of beside it */
+  @media (orientation: portrait){
+    #app.tv-mode .content-row{ grid-template-columns: minmax(0,1fr); }
+    #app.tv-mode .agenda-panel{ border-left:none; border-top:1px solid var(--border); }
+  }
+
+  /* Touch-friendly sizes (tablet/phone): bigger tap targets */
+  @media (pointer: coarse){
+    .btn{ min-height:44px; }
+    .btn-icon{ width:44px; height:44px; }
+    .view-switch button{ padding:12px 16px; }
+    .person-pill{ padding:11px 16px; }
+    .swatch{ width:40px; height:40px; }
+    .checkbox-row input{ width:22px; height:22px; }
+    .field{ padding:13px 14px; }
+    .agenda-row{ padding:4px 0; }
+  }
 
   /* ---------- Modal ---------- */
   .overlay{ position:fixed; inset:0; background: rgba(10,11,22,0.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; }
@@ -765,7 +791,7 @@ function renderCalendarApp(){
       '<button class="btn hide-tv" id="btn-notify">Notifications</button>' +
       '<button class="btn hide-tv" id="btn-people">Family</button>' +
       '<button class="btn btn-primary hide-tv" id="btn-add">+ Add event</button>' +
-      '<button class="btn" id="btn-tv">'+(state.tvMode ? 'Exit TV mode' : 'TV mode')+'</button>' +
+      '<button class="btn" id="btn-tv">'+(state.tvMode ? 'Exit display mode' : 'Display mode')+'</button>' +
       '<button class="btn hide-tv" id="btn-signout">Sign out</button>' +
     '</div>';
   wrap.appendChild(topbar);
@@ -865,7 +891,6 @@ function renderCalendarApp(){
 
   var contentRow = document.createElement('div');
   contentRow.className = 'content-row';
-  contentRow.style.gridTemplateColumns = state.tvMode ? 'minmax(0,1fr) 420px' : 'minmax(0,1fr)';
   contentRow.appendChild(calWrap);
   if(state.tvMode){
     contentRow.appendChild(renderAgendaPanel());
@@ -1289,6 +1314,15 @@ function buildEventModal(modal, ds, existing){
 }
 
 render();
+
+// In display mode, redraw once a minute so the "today" highlight and the Today/Tomorrow panel
+// roll over at midnight without anyone touching the screen. Skipped while a popup is open.
+setInterval(function(){
+  if(state.tvMode && state.user && state.dataLoaded && !state.modal && !state.dialog){
+    state.viewDate = new Date(); // navigation arrows are hidden in display mode, so following "today" is safe
+    render();
+  }
+}, 60000);
 </script>
 </body>
 </html>
